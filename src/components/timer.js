@@ -41,9 +41,10 @@ export async function renderTimer(container) {
   }
 
   container.innerHTML = `
-    <section class="timer">
+    <section class="timer${activeEntry ? " timer--running" : ""}">
       <div class="timer__row">
         <input class="timer__description" type="text" placeholder="What are you working on?" data-description value="${activeEntry?.description ? escapeHtml(activeEntry.description) : ""}" />
+        ${activeEntry ? `<span class="timer__pulse"></span>` : ""}
         <span class="timer__elapsed" data-elapsed>${activeEntry ? "" : "00:00:00"}</span>
         ${
           activeEntry
@@ -97,6 +98,8 @@ export async function renderTimer(container) {
     const playBtn = container.querySelector("[data-play]");
 
     playBtn.addEventListener("click", async () => {
+      playBtn.disabled = true;
+      playBtn.style.opacity = "0.45";
       const st = await getAppState();
       if (st.activeEntryId) {
         await stopEntry(st.activeEntryId);

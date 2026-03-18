@@ -20,6 +20,10 @@ const CLIPBOARD_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="non
   <rect x="8" y="2" width="8" height="4" rx="1" ry="1"/>
 </svg>`;
 
+const CHECK_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+  <polyline points="20 6 9 17 4 12"/>
+</svg>`;
+
 export async function renderHistory(container) {
   loadedDates = 0;
   container.innerHTML = `
@@ -40,7 +44,7 @@ export async function renderHistory(container) {
 
     container.addEventListener("click", async (e) => {
       const copyBtn = e.target.closest("[data-copy-date]");
-      if (copyBtn) await copyDateEntries(copyBtn.dataset.copyDate);
+      if (copyBtn) await copyDateEntries(copyBtn.dataset.copyDate, copyBtn);
     });
   }
 
@@ -86,7 +90,7 @@ async function loadMore(container) {
   loadMoreBtn.style.display = dates.length === PAGE_SIZE ? "block" : "none";
 }
 
-async function copyDateEntries(dateStr) {
+async function copyDateEntries(dateStr, btn) {
   const state = await getAppState();
   const entries = await getEntriesForDate(dateStr);
   entries.sort((a, b) => b.startTime - a.startTime);
@@ -109,7 +113,16 @@ async function copyDateEntries(dateStr) {
     date: dateStr,
     records,
   });
-  await copyToClipboard(output.trim());
+  const ok = await copyToClipboard(output.trim());
+  if (btn) {
+    const cls = ok ? "history__copy-btn--copied" : "history__copy-btn--error";
+    btn.innerHTML = CHECK_SVG;
+    btn.classList.add(cls);
+    setTimeout(() => {
+      btn.innerHTML = CLIPBOARD_SVG;
+      btn.classList.remove(cls);
+    }, 1500);
+  }
 }
 
 export function resetHistory() {
