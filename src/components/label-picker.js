@@ -1,6 +1,6 @@
 import { getActiveLabels, createLabel } from "../db/labels.js";
 
-const TAG_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+const TAG_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/>
   <line x1="7" y1="7" x2="7.01" y2="7"/>
 </svg>`;
@@ -11,7 +11,7 @@ export async function renderLabelPicker(container, { selected, onChange }) {
 
   container.innerHTML = `
     <div class="picker--icon">
-      <button class="picker__icon-btn ${selectedLabel ? "picker__icon-btn--active" : ""}" data-picker-toggle="label" title="Select label">
+      <button class="picker__icon-btn ${selectedLabel ? "picker__icon-btn--active picker__icon-btn--label-active" : ""}" data-picker-toggle="label" title="Select label">
         ${TAG_SVG}
         ${selectedLabel ? `<span class="picker__selected-name">${escapeHtml(selectedLabel.name)}</span>` : ""}
       </button>
@@ -26,36 +26,27 @@ export async function renderLabelPicker(container, { selected, onChange }) {
         `,
           )
           .join("")}
-        <button class="picker__dropdown-item picker__dropdown-item--create" data-picker-create>+ Create new label</button>
-      </div>
-      <div class="picker__new-form" data-new-label style="display:none">
-        <input class="picker__input" type="text" placeholder="Label name" data-new-label-name />
-        <button class="btn btn--small" data-new-label-save>Add</button>
-        <button class="btn btn--small btn--ghost" data-new-label-cancel>Cancel</button>
-        <p class="picker__form-error" data-label-error style="display:none"></p>
+        <button class="picker__dropdown-item picker__dropdown-item--create" data-picker-create>
+          <span class="picker__create-plus">+</span><span class="picker__create-label">Create new label</span>
+        </button>
       </div>
     </div>
   `;
 
   const toggleBtn = container.querySelector("[data-picker-toggle='label']");
   const dropdown = container.querySelector("[data-picker-dropdown='label']");
-  const newSection = container.querySelector("[data-new-label]");
-  const nameInput = container.querySelector("[data-new-label-name]");
 
   toggleBtn.addEventListener("click", (e) => {
     e.stopPropagation();
     const isOpen = dropdown.style.display !== "none";
     dropdown.style.display = isOpen ? "none" : "block";
-    if (isOpen) newSection.style.display = "none";
   });
 
-  // Item selection
   dropdown.addEventListener("click", (e) => {
     const item = e.target.closest("[data-picker-value]");
     if (item) {
       const id = item.dataset.pickerValue;
       dropdown.style.display = "none";
-      newSection.style.display = "none";
       onChange(id || null);
       renderLabelPicker(container, { selected: id || null, onChange });
       return;
@@ -64,48 +55,88 @@ export async function renderLabelPicker(container, { selected, onChange }) {
     const createBtn = e.target.closest("[data-picker-create]");
     if (createBtn) {
       dropdown.style.display = "none";
-      newSection.style.display = "flex";
-      nameInput.focus();
+      openCreateLabelModal((id) => {
+        onChange(id);
+        renderLabelPicker(container, { selected: id, onChange });
+      });
     }
   });
-
-  const labelErrorEl = container.querySelector("[data-label-error]");
-
-  nameInput.addEventListener("input", () => {
-    labelErrorEl.style.display = "none";
-  });
-
-  container
-    .querySelector("[data-new-label-save]")
-    .addEventListener("click", async () => {
-      const name = nameInput.value.trim();
-      if (!name) return;
-      try {
-        const id = await createLabel({ name });
-        newSection.style.display = "none";
-        await renderLabelPicker(container, { selected: id, onChange });
-        onChange(id);
-      } catch (err) {
-        labelErrorEl.textContent = err.message;
-        labelErrorEl.style.display = "block";
-      }
-    });
-
-  container
-    .querySelector("[data-new-label-cancel]")
-    .addEventListener("click", () => {
-      newSection.style.display = "none";
-    });
 
   // Close on outside click
   const closeOnOutside = (e) => {
     if (!container.contains(e.target)) {
       dropdown.style.display = "none";
-      newSection.style.display = "none";
       document.removeEventListener("click", closeOnOutside);
     }
   };
   document.addEventListener("click", closeOnOutside);
+}
+
+function openCreateLabelModal(onCreated) {
+  const overlay = document.createElement("div");
+  overlay.className = "modal-overlay";
+  overlay.innerHTML = `
+    <div class="modal">
+      <div class="modal__header">
+        <button class="modal__header-action modal__header-action--cancel" data-create-cancel>Cancel</button>
+        <span class="modal__title">NEW LABEL</span>
+        <button class="modal__header-action" data-create-add>Add</button>
+      </div>
+      <div class="modal__body">
+        <input class="create-project__name-input" type="text" placeholder="Label Name" data-create-name />
+        <p class="picker__form-error" data-create-error style="display:none"></p>
+      </div>
+    </div>
+  `;
+
+  document.body.appendChild(overlay);
+
+  const nameInput = overlay.querySelector("[data-create-name]");
+  const errorEl = overlay.querySelector("[data-create-error]");
+
+  nameInput.focus();
+
+  nameInput.addEventListener("input", () => {
+    errorEl.style.display = "none";
+  });
+
+  const close = () => overlay.remove();
+
+  const add = async () => {
+    const name = nameInput.value.trim();
+    if (!name) {
+      nameInput.focus();
+      return;
+    }
+    try {
+      const id = await createLabel({ name });
+      close();
+      onCreated(id);
+    } catch (err) {
+      errorEl.textContent = err.message;
+      errorEl.style.display = "block";
+    }
+  };
+
+  overlay.querySelector("[data-create-cancel]").addEventListener("click", close);
+  overlay.querySelector("[data-create-add]").addEventListener("click", add);
+
+  nameInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") add();
+    if (e.key === "Escape") close();
+  });
+
+  overlay.addEventListener("click", (e) => {
+    if (e.target === overlay) close();
+  });
+
+  document.addEventListener(
+    "keydown",
+    (e) => {
+      if (e.key === "Escape") close();
+    },
+    { once: true }
+  );
 }
 
 function escapeHtml(str) {

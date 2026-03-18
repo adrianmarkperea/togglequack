@@ -291,6 +291,14 @@ body {
   color: var(--text);
 }
 
+.picker__icon-btn--label-active svg {
+  color: var(--accent);
+}
+
+.picker__icon-btn--label-active .picker__selected-name {
+  color: var(--text);
+}
+
 .picker__selected-name {
   max-width: 120px;
   overflow: hidden;
@@ -509,6 +517,9 @@ body {
 .entry__label {
   font-size: 0.8rem;
   color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .entry__total {
