@@ -48,4 +48,3 @@ export async function getDatePage(offset, limit) {
   const allDates = await db.timeEntries.orderBy("date").reverse().uniqueKeys();
   return allDates.slice(offset, offset + limit);
 }
-

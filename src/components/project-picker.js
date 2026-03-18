@@ -15,12 +15,16 @@ export async function renderProjectPicker(container, { selected, onChange }) {
         ${selectedProject ? `<span class="picker__selected-name">${escapeHtml(selectedProject.name)}</span>` : ""}
       </button>
       <div class="picker__dropdown" data-picker-dropdown="project" style="display:none">
-        ${projects.map((p) => `
+        ${projects
+          .map(
+            (p) => `
           <button class="picker__dropdown-item ${p.id === selected ? "picker__dropdown-item--selected" : ""}" data-picker-value="${p.id}">
             <span class="picker__color-dot" style="background:${p.color}"></span>
             ${escapeHtml(p.name)}
           </button>
-        `).join("")}
+        `,
+          )
+          .join("")}
         <button class="picker__dropdown-item picker__dropdown-item--create" data-picker-create>+ Create new project</button>
       </div>
       <div class="picker__new-form" data-new-project style="display:none">

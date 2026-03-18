@@ -277,7 +277,9 @@ body {
   cursor: pointer;
   color: var(--text-secondary);
   font-size: 0.85rem;
-  transition: background 0.15s, border-color 0.15s;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
 }
 
 .picker__icon-btn:hover {
@@ -458,7 +460,6 @@ body {
   margin-bottom: -1rem;
   border-radius: 0 0 10px 10px;
 }
-
 
 .entry__info {
   display: flex;

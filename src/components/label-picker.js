@@ -17,11 +17,15 @@ export async function renderLabelPicker(container, { selected, onChange }) {
       </button>
       <div class="picker__dropdown" data-picker-dropdown="label" style="display:none">
         <button class="picker__dropdown-item ${!selected ? "picker__dropdown-item--selected" : ""}" data-picker-value="">No label</button>
-        ${labels.map((l) => `
+        ${labels
+          .map(
+            (l) => `
           <button class="picker__dropdown-item ${l.id === selected ? "picker__dropdown-item--selected" : ""}" data-picker-value="${l.id}">
             ${escapeHtml(l.name)}
           </button>
-        `).join("")}
+        `,
+          )
+          .join("")}
         <button class="picker__dropdown-item picker__dropdown-item--create" data-picker-create>+ Create new label</button>
       </div>
       <div class="picker__new-form" data-new-label style="display:none">

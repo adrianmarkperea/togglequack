@@ -5,7 +5,12 @@ import { getAppState } from "../db/app-state.js";
 import { renderEntryCard, attachEntryListeners } from "./entry-card.js";
 import { renderTemplate } from "../lib/template-engine.js";
 import { copyToClipboard } from "../lib/clipboard.js";
-import { formatDateHeading, formatDecimalHours, formatDuration, toDateString } from "../lib/time.js";
+import {
+  formatDateHeading,
+  formatDecimalHours,
+  formatDuration,
+  toDateString,
+} from "../lib/time.js";
 
 const PAGE_SIZE = 7;
 
