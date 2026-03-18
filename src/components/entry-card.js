@@ -6,9 +6,9 @@ import { getActiveLabels } from "../db/labels.js";
 import { formatDuration } from "../lib/time.js";
 
 export async function renderEntryCard(entry) {
-  const project = await getProject(entry.projectId);
+  const project = entry.projectId ? await getProject(entry.projectId) : null;
   const label = entry.labelId ? await getLabel(entry.labelId) : null;
-  const projectName = project ? project.name : "Deleted Project";
+  const projectName = project ? project.name : entry.projectId ? "Deleted Project" : "";
   const labelName = label ? label.name : entry.labelId ? "Deleted Label" : "";
 
   const dur = entry.endTime
@@ -66,6 +66,8 @@ async function startInlineEdit(el, field, entryId, onChanged) {
     select.className = "entry__inline-select";
     if (field === "labelId") {
       select.innerHTML = `<option value="">No label</option>`;
+    } else if (field === "projectId") {
+      select.innerHTML = `<option value="">No project</option>`;
     }
     items.forEach((item) => {
       const opt = document.createElement("option");
@@ -80,7 +82,6 @@ async function startInlineEdit(el, field, entryId, onChanged) {
 
     const save = async () => {
       const val = select.value;
-      if (field === "projectId" && !val) return;
       await updateEntry(entryId, { [field]: val || null });
       onChanged();
     };
@@ -134,7 +135,7 @@ async function startInlineEdit(el, field, entryId, onChanged) {
 
     const save = async () => {
       const val = input.value.trim();
-      await updateEntry(entryId, { description: val });
+      await updateEntry(entryId, { description: val || null });
       onChanged();
     };
     input.addEventListener("blur", save);

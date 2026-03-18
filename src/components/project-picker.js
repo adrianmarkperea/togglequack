@@ -15,6 +15,7 @@ export async function renderProjectPicker(container, { selected, onChange }) {
         ${selectedProject ? `<span class="picker__selected-name">${escapeHtml(selectedProject.name)}</span>` : ""}
       </button>
       <div class="picker__dropdown" data-picker-dropdown="project" style="display:none">
+        <button class="picker__dropdown-item" data-picker-value="">No project</button>
         ${projects
           .map(
             (p) => `

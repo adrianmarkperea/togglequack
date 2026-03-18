@@ -7,7 +7,7 @@ export async function createEntry({ description, projectId, labelId }) {
   const now = Date.now();
   await db.timeEntries.add({
     id,
-    description: description || "",
+    description: description || null,
     projectId,
     labelId: labelId || null,
     startTime: now,

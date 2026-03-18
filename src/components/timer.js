@@ -55,7 +55,7 @@ export async function renderTimer(container) {
         <div class="timer__row">
           <input class="timer__description" type="text" placeholder="What are you working on?" data-description />
           <span class="timer__elapsed">00:00:00</span>
-          <button class="timer__play-btn" data-play disabled title="Start">${PLAY_SVG}</button>
+          <button class="timer__play-btn" data-play title="Start">${PLAY_SVG}</button>
         </div>
         <div class="timer__pickers">
           <div data-project-picker></div>
@@ -68,14 +68,14 @@ export async function renderTimer(container) {
 
   if (activeEntry) {
     // Show project/label names
-    const project = await getProject(activeEntry.projectId);
+    const project = activeEntry.projectId ? await getProject(activeEntry.projectId) : null;
     const label = activeEntry.labelId
       ? await getLabel(activeEntry.labelId)
       : null;
     const projectEl = container.querySelector("[data-active-project]");
     const labelEl = container.querySelector("[data-active-label]");
     if (projectEl) {
-      projectEl.textContent = project ? project.name : "Deleted Project";
+      projectEl.textContent = project ? project.name : activeEntry.projectId ? "Deleted Project" : "";
       if (project) projectEl.style.color = project.color;
     }
     if (labelEl && label) {
@@ -106,7 +106,6 @@ export async function renderTimer(container) {
         selected: selectedProjectId,
         onChange: (id) => {
           selectedProjectId = id;
-          updatePlayButton(playBtn);
         },
       },
     );
@@ -118,10 +117,7 @@ export async function renderTimer(container) {
       },
     });
 
-    updatePlayButton(playBtn);
-
     playBtn.addEventListener("click", async () => {
-      if (!selectedProjectId) return;
 
       // Auto-stop current if any
       const st = await getAppState();
@@ -141,15 +137,11 @@ export async function renderTimer(container) {
 
     // Allow Enter key to start timer
     descInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && selectedProjectId) {
+      if (e.key === "Enter") {
         playBtn.click();
       }
     });
   }
-}
-
-function updatePlayButton(btn) {
-  btn.disabled = !selectedProjectId;
 }
 
 function startCounter(container, startTime) {
