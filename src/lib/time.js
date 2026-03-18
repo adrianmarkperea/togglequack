@@ -10,7 +10,7 @@ export function formatDuration(ms) {
 
 export function formatDecimalHours(ms) {
   const hours = ms / 3600000;
-  return hours.toFixed(1);
+  return hours.toFixed(2);
 }
 
 export function formatTime(timestamp) {
