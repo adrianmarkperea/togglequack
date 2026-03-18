@@ -100,12 +100,12 @@ async function copyDateEntries(dateStr) {
 
   const records = await Promise.all(
     entries.map(async (e) => {
-      const project = await getProject(e.projectId);
+      const project = e.projectId ? await getProject(e.projectId) : null;
       const label = e.labelId ? await getLabel(e.labelId) : null;
       const duration = e.endTime != null ? e.endTime - e.startTime : 0;
       return {
         duration: formatDecimalHours(duration),
-        project: project ? project.name : "Deleted Project",
+        project: project ? project.name : (e.projectId ? "Deleted Project" : ""),
         description: e.description,
         label: label ? label.name : "",
       };

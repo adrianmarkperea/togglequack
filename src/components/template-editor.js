@@ -6,20 +6,20 @@ const SAMPLE_DATA = {
   records: [
     {
       duration: "2.5",
-      project: "Togglequack",
-      description: "Implement timer feature",
+      project: "toggle-quack",
+      description: "implement-timer-feature",
       label: "dev",
     },
     {
       duration: "1.0",
-      project: "Togglequack",
-      description: "Fix export bug",
-      label: "bugfix",
+      project: "toggle-quack",
+      description: "fix-export-bug",
+      label: "bug-fix",
     },
     {
       duration: "0.5",
-      project: "Internal",
-      description: "Team standup",
+      project: "",
+      description: "team-standup",
       label: "",
     },
   ],
