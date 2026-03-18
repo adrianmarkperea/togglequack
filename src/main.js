@@ -56,10 +56,6 @@ async function init() {
     `;
     await renderTimer(main.querySelector("[data-timer]"));
     await renderHistory(main.querySelector("[data-history]"));
-
-    document.addEventListener("timer-changed", async () => {
-      await renderHistory(main.querySelector("[data-history]"));
-    });
   };
 
   const renderSettingsPage = async () => {
@@ -71,6 +67,13 @@ async function init() {
   registerRoute("#/", renderTracker);
   registerRoute("#/settings", renderSettingsPage);
   initRouter();
+
+  document.addEventListener("timer-changed", async () => {
+    const historyContainer = main.querySelector("[data-history]");
+    if (historyContainer) {
+      await renderHistory(historyContainer);
+    }
+  });
 
   // Multi-tab sync
   onBroadcast(async (msg) => {
