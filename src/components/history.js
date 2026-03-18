@@ -57,9 +57,12 @@ async function loadMore(container) {
   const dates = await getDatePage(loadedDates, PAGE_SIZE);
   const listEl = container.querySelector("[data-history-list]");
   const loadMoreBtn = container.querySelector("[data-load-more]");
+  const state = await getAppState();
 
   for (const dateStr of dates) {
-    const entries = await getEntriesForDate(dateStr);
+    const allEntries = await getEntriesForDate(dateStr);
+    const entries = allEntries.filter((e) => e.id !== state.activeEntryId);
+    if (entries.length === 0) continue;
     // Reverse chronological order (most recent first)
     entries.sort((a, b) => b.startTime - a.startTime);
 

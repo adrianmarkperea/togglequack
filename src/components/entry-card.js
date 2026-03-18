@@ -18,7 +18,7 @@ export async function renderEntryCard(entry) {
   return `
     <div class="entry">
       <div class="entry__info">
-        <span class="entry__desc entry__desc--editable" data-edit="description" data-entry-id="${entry.id}">${escapeHtml(entry.description || "(no description)")}</span>
+        <span class="entry__desc entry__desc--editable${entry.description ? "" : " entry__desc--placeholder"}" data-edit="description" data-entry-id="${entry.id}">${entry.description ? escapeHtml(entry.description) : "Add description"}</span>
         <span class="entry__project" data-edit="projectId" data-entry-id="${entry.id}">${escapeHtml(projectName)}</span>
         ${labelName ? `<span class="entry__label" data-edit="labelId" data-entry-id="${entry.id}">${escapeHtml(labelName)}</span>` : ""}
       </div>
@@ -126,7 +126,7 @@ async function startInlineEdit(el, field, entryId, onChanged) {
     // text field (description)
     const input = document.createElement("input");
     input.type = "text";
-    input.value = original === "(no description)" ? "" : original;
+    input.value = original === "Add description" ? "" : original;
     input.className = "entry__inline-input";
     el.textContent = "";
     el.appendChild(input);

@@ -481,6 +481,10 @@ body {
   text-decoration-color: var(--accent);
 }
 
+.entry__desc--placeholder {
+  color: var(--text-secondary);
+}
+
 .entry__project {
   font-weight: 400;
   font-size: 0.8rem;

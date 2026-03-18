@@ -43,7 +43,7 @@ export async function renderTimer(container) {
           ? `
         <div class="timer__row">
           <div class="timer__info">
-            <span class="timer__desc">${escapeHtml(activeEntry.description || "(no description)")}</span>
+            <span class="timer__desc${activeEntry.description ? "" : " entry__desc--placeholder"}">${activeEntry.description ? escapeHtml(activeEntry.description) : "What are you working on?"}</span>
             <span class="timer__project" data-active-project></span>
             <span class="timer__label" data-active-label></span>
           </div>
