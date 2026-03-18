@@ -221,6 +221,7 @@ body {
 
 .timer__description:focus {
   outline: none;
+  border: 1px solid var(--text-secondary);
 }
 
 .timer__info {
@@ -233,7 +234,6 @@ body {
 }
 
 .timer__desc {
-  font-weight: 600;
   font-size: 0.8rem;
 }
 
