@@ -113,6 +113,7 @@ export function openEntryModal(entry, onChanged) {
     const [h, m] = val.split(":").map(Number);
     d.setHours(h, m, 0, 0);
     draft.endTime = d.getTime();
+    if (draft.endTime < draft.startTime) draft.endTime += 86400000;
     updateDurationDisplay();
   });
 
