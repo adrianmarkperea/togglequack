@@ -1,0 +1,42 @@
+import { db } from "./database.js";
+import { broadcast } from "../lib/broadcast.js";
+
+export async function createLabel({ name }) {
+  const id = crypto.randomUUID();
+  const now = Date.now();
+  await db.labels.add({
+    id,
+    name,
+    archived: false,
+    createdAt: now,
+    updatedAt: now,
+  });
+  broadcast("DATA_CHANGED");
+  return id;
+}
+
+export async function updateLabel(id, changes) {
+  await db.labels.update(id, { ...changes, updatedAt: Date.now() });
+  broadcast("DATA_CHANGED");
+}
+
+export async function deleteLabel(id) {
+  await db.labels.delete(id);
+  broadcast("DATA_CHANGED");
+}
+
+export async function getLabel(id) {
+  return db.labels.get(id);
+}
+
+export async function getActiveLabels() {
+  return db.labels.where("archived").equals(0).toArray();
+}
+
+export async function getAllLabels() {
+  const all = await db.labels.toArray();
+  return all.sort((a, b) => {
+    if (a.archived !== b.archived) return a.archived ? 1 : -1;
+    return a.name.localeCompare(b.name);
+  });
+}
