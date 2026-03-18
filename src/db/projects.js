@@ -44,7 +44,8 @@ export async function getProject(id) {
 }
 
 export async function getActiveProjects() {
-  return db.projects.filter((p) => !p.archived).toArray();
+  const active = await db.projects.filter((p) => !p.archived).toArray();
+  return active.sort((a, b) => a.name.localeCompare(b.name));
 }
 
 export async function getAllProjects() {

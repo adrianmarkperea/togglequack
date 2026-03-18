@@ -43,7 +43,8 @@ export async function getLabel(id) {
 }
 
 export async function getActiveLabels() {
-  return db.labels.filter((l) => !l.archived).toArray();
+  const active = await db.labels.filter((l) => !l.archived).toArray();
+  return active.sort((a, b) => a.name.localeCompare(b.name));
 }
 
 export async function getAllLabels() {
