@@ -11,10 +11,12 @@ export async function renderProjectPicker(container, { selected, onChange }) {
   container.innerHTML = `
     <div class="picker--icon">
       <button class="picker__icon-btn ${selectedProject ? "picker__icon-btn--active" : ""}" data-picker-toggle="project" title="Select project">
-        ${FOLDER_SVG}
-        ${selectedProject ? `<span class="picker__selected-name">${escapeHtml(selectedProject.name)}</span>` : ""}
+        ${selectedProject
+          ? `<span class="picker__color-dot" style="background:${selectedProject.color}"></span><span class="picker__selected-name">${escapeHtml(selectedProject.name)}</span>`
+          : FOLDER_SVG}
       </button>
       <div class="picker__dropdown" data-picker-dropdown="project" style="display:none">
+        <input class="picker__search" type="search" placeholder="Search projects..." data-picker-search />
         <button class="picker__dropdown-item" data-picker-value="">No project</button>
         ${projects
           .map(
@@ -26,37 +28,38 @@ export async function renderProjectPicker(container, { selected, onChange }) {
         `,
           )
           .join("")}
-        <button class="picker__dropdown-item picker__dropdown-item--create" data-picker-create>+ Create new project</button>
-      </div>
-      <div class="picker__new-form" data-new-project style="display:none">
-        <input class="picker__input" type="text" placeholder="Project name" data-new-project-name />
-        <input class="picker__color" type="color" value="#F5C518" data-new-project-color />
-        <button class="btn btn--small" data-new-project-save>Add</button>
-        <button class="btn btn--small btn--ghost" data-new-project-cancel>Cancel</button>
+        <button class="picker__dropdown-item picker__dropdown-item--create" data-picker-create>
+          <span class="picker__create-plus">+</span><span class="picker__create-label">Create project</span>
+        </button>
       </div>
     </div>
   `;
 
   const toggleBtn = container.querySelector("[data-picker-toggle='project']");
   const dropdown = container.querySelector("[data-picker-dropdown='project']");
-  const newSection = container.querySelector("[data-new-project]");
-  const nameInput = container.querySelector("[data-new-project-name]");
-  const colorInput = container.querySelector("[data-new-project-color]");
+  const searchInput = container.querySelector("[data-picker-search]");
 
   toggleBtn.addEventListener("click", (e) => {
     e.stopPropagation();
     const isOpen = dropdown.style.display !== "none";
     dropdown.style.display = isOpen ? "none" : "block";
-    if (isOpen) newSection.style.display = "none";
+    if (!isOpen) searchInput.focus();
   });
 
-  // Item selection
+  searchInput.addEventListener("input", () => {
+    const query = searchInput.value.toLowerCase();
+    dropdown.querySelectorAll("[data-picker-value]").forEach((item) => {
+      if (item.dataset.pickerValue === "") return; // always show "No project"
+      const name = item.textContent.trim().toLowerCase();
+      item.style.display = name.includes(query) ? "" : "none";
+    });
+  });
+
   dropdown.addEventListener("click", (e) => {
     const item = e.target.closest("[data-picker-value]");
     if (item) {
       const id = item.dataset.pickerValue;
       dropdown.style.display = "none";
-      newSection.style.display = "none";
       onChange(id || null);
       renderProjectPicker(container, { selected: id, onChange });
       return;
@@ -65,37 +68,105 @@ export async function renderProjectPicker(container, { selected, onChange }) {
     const createBtn = e.target.closest("[data-picker-create]");
     if (createBtn) {
       dropdown.style.display = "none";
-      newSection.style.display = "flex";
-      nameInput.focus();
+      openCreateProjectModal((id) => {
+        onChange(id);
+        renderProjectPicker(container, { selected: id, onChange });
+      });
     }
   });
-
-  container
-    .querySelector("[data-new-project-save]")
-    .addEventListener("click", async () => {
-      const name = nameInput.value.trim();
-      if (!name) return;
-      const id = await createProject({ name, color: colorInput.value });
-      newSection.style.display = "none";
-      await renderProjectPicker(container, { selected: id, onChange });
-      onChange(id);
-    });
-
-  container
-    .querySelector("[data-new-project-cancel]")
-    .addEventListener("click", () => {
-      newSection.style.display = "none";
-    });
 
   // Close on outside click
   const closeOnOutside = (e) => {
     if (!container.contains(e.target)) {
       dropdown.style.display = "none";
-      newSection.style.display = "none";
       document.removeEventListener("click", closeOnOutside);
     }
   };
   document.addEventListener("click", closeOnOutside);
+}
+
+function openCreateProjectModal(onCreated) {
+  const randomColor = () =>
+    "#" + Math.floor(Math.random() * 0xffffff).toString(16).padStart(6, "0");
+
+  const color = randomColor();
+
+  const overlay = document.createElement("div");
+  overlay.className = "modal-overlay";
+  overlay.innerHTML = `
+    <div class="modal">
+      <div class="modal__header">
+        <button class="modal__header-action modal__header-action--cancel" data-create-cancel>Cancel</button>
+        <span class="modal__title">NEW PROJECT</span>
+        <button class="modal__header-action" data-create-add>Add</button>
+      </div>
+      <div class="modal__body">
+        <div class="create-project__row">
+          <input class="create-project__name-input" type="text" placeholder="Project Name" data-create-name />
+          <button class="create-project__color-btn" data-create-color-btn style="background:${color}"></button>
+          <input type="color" value="${color}" data-create-color-input style="display:none" />
+        </div>
+        <p class="picker__form-error" data-create-error style="display:none"></p>
+      </div>
+    </div>
+  `;
+
+  document.body.appendChild(overlay);
+
+  const nameInput = overlay.querySelector("[data-create-name]");
+  const colorBtn = overlay.querySelector("[data-create-color-btn]");
+  const colorInput = overlay.querySelector("[data-create-color-input]");
+
+  const errorEl = overlay.querySelector("[data-create-error]");
+
+  nameInput.focus();
+
+  nameInput.addEventListener("input", () => {
+    errorEl.style.display = "none";
+  });
+
+  colorBtn.addEventListener("click", () => colorInput.click());
+  colorInput.addEventListener("input", () => {
+    colorBtn.style.background = colorInput.value;
+  });
+
+  const close = () => overlay.remove();
+
+  const add = async () => {
+    const name = nameInput.value.trim();
+    if (!name) {
+      nameInput.focus();
+      return;
+    }
+    try {
+      const id = await createProject({ name, color: colorInput.value });
+      close();
+      onCreated(id);
+    } catch (err) {
+      errorEl.textContent = err.message;
+      errorEl.style.display = "block";
+    }
+  };
+
+  overlay.querySelector("[data-create-cancel]").addEventListener("click", close);
+  overlay.querySelector("[data-create-add]").addEventListener("click", add);
+
+  nameInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") add();
+    if (e.key === "Escape") close();
+  });
+
+  overlay.addEventListener("click", (e) => {
+    if (e.target === overlay) close();
+  });
+
+  document.addEventListener(
+    "keydown",
+    (e) => {
+      if (e.key === "Escape") close();
+    },
+    { once: true }
+  );
 }
 
 function escapeHtml(str) {

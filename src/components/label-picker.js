@@ -32,6 +32,7 @@ export async function renderLabelPicker(container, { selected, onChange }) {
         <input class="picker__input" type="text" placeholder="Label name" data-new-label-name />
         <button class="btn btn--small" data-new-label-save>Add</button>
         <button class="btn btn--small btn--ghost" data-new-label-cancel>Cancel</button>
+        <p class="picker__form-error" data-label-error style="display:none"></p>
       </div>
     </div>
   `;
@@ -68,15 +69,26 @@ export async function renderLabelPicker(container, { selected, onChange }) {
     }
   });
 
+  const labelErrorEl = container.querySelector("[data-label-error]");
+
+  nameInput.addEventListener("input", () => {
+    labelErrorEl.style.display = "none";
+  });
+
   container
     .querySelector("[data-new-label-save]")
     .addEventListener("click", async () => {
       const name = nameInput.value.trim();
       if (!name) return;
-      const id = await createLabel({ name });
-      newSection.style.display = "none";
-      await renderLabelPicker(container, { selected: id, onChange });
-      onChange(id);
+      try {
+        const id = await createLabel({ name });
+        newSection.style.display = "none";
+        await renderLabelPicker(container, { selected: id, onChange });
+        onChange(id);
+      } catch (err) {
+        labelErrorEl.textContent = err.message;
+        labelErrorEl.style.display = "block";
+      }
     });
 
   container

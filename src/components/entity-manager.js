@@ -20,6 +20,7 @@ export function renderEntityManager(
         <input class="entity-manager__input" type="text" placeholder="New name..." data-new-name />
         ${showColor ? '<input class="entity-manager__color" type="color" value="#F5C518" data-new-color />' : ""}
         <button class="btn btn--small" data-add>Add</button>
+        <p class="entity-manager__error" data-error style="display:none"></p>
       </div>
       <ul class="entity-manager__list">
         ${active.map((i) => entityRow(i, showColor, false)).join("")}
@@ -29,15 +30,27 @@ export function renderEntityManager(
     </div>
   `;
 
+  const errorEl = container.querySelector("[data-error]");
+  const nameInput = container.querySelector("[data-new-name]");
+
+  nameInput.addEventListener("input", () => {
+    errorEl.style.display = "none";
+  });
+
   container.querySelector("[data-add]").addEventListener("click", async () => {
-    const nameInput = container.querySelector("[data-new-name]");
     const name = nameInput.value.trim();
     if (!name) return;
     const color = showColor
       ? container.querySelector("[data-new-color]").value
       : undefined;
-    await onAdd({ name, color });
-    nameInput.value = "";
+    try {
+      await onAdd({ name, color });
+      nameInput.value = "";
+      errorEl.style.display = "none";
+    } catch (err) {
+      errorEl.textContent = err.message;
+      errorEl.style.display = "block";
+    }
   });
 
   container.addEventListener("click", async (e) => {
@@ -77,7 +90,13 @@ export function renderEntityManager(
             const colorInput = li.querySelector("[data-entity-color]");
             if (colorInput) changes.color = colorInput.value;
           }
-          await onUpdate(id, changes);
+          try {
+            await onUpdate(id, changes);
+          } catch (err) {
+            nameSpan.textContent = current;
+            errorEl.textContent = err.message;
+            errorEl.style.display = "block";
+          }
         } else {
           nameSpan.textContent = current;
         }

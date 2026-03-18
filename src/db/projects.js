@@ -1,7 +1,17 @@
 import { db } from "./database.js";
 import { broadcast } from "../lib/broadcast.js";
 
+async function isProjectNameTaken(name, excludeId = null) {
+  const all = await db.projects.toArray();
+  return all.some(
+    (p) => p.name.toLowerCase() === name.toLowerCase() && p.id !== excludeId,
+  );
+}
+
 export async function createProject({ name, color }) {
+  if (await isProjectNameTaken(name)) {
+    throw new Error("A project with this name already exists.");
+  }
   const id = crypto.randomUUID();
   const now = Date.now();
   await db.projects.add({
@@ -17,6 +27,9 @@ export async function createProject({ name, color }) {
 }
 
 export async function updateProject(id, changes) {
+  if (changes.name && (await isProjectNameTaken(changes.name, id))) {
+    throw new Error("A project with this name already exists.");
+  }
   await db.projects.update(id, { ...changes, updatedAt: Date.now() });
   broadcast("DATA_CHANGED");
 }
@@ -31,7 +44,7 @@ export async function getProject(id) {
 }
 
 export async function getActiveProjects() {
-  return db.projects.where("archived").equals(0).toArray();
+  return db.projects.filter(p => !p.archived).toArray();
 }
 
 export async function getAllProjects() {

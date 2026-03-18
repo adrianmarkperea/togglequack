@@ -1,7 +1,17 @@
 import { db } from "./database.js";
 import { broadcast } from "../lib/broadcast.js";
 
+async function isLabelNameTaken(name, excludeId = null) {
+  const all = await db.labels.toArray();
+  return all.some(
+    (l) => l.name.toLowerCase() === name.toLowerCase() && l.id !== excludeId,
+  );
+}
+
 export async function createLabel({ name }) {
+  if (await isLabelNameTaken(name)) {
+    throw new Error("A label with this name already exists.");
+  }
   const id = crypto.randomUUID();
   const now = Date.now();
   await db.labels.add({
@@ -16,6 +26,9 @@ export async function createLabel({ name }) {
 }
 
 export async function updateLabel(id, changes) {
+  if (changes.name && (await isLabelNameTaken(changes.name, id))) {
+    throw new Error("A label with this name already exists.");
+  }
   await db.labels.update(id, { ...changes, updatedAt: Date.now() });
   broadcast("DATA_CHANGED");
 }

@@ -8,6 +8,7 @@ export async function renderEntryCard(entry) {
   const project = entry.projectId ? await getProject(entry.projectId) : null;
   const label = entry.labelId ? await getLabel(entry.labelId) : null;
   const projectName = project ? project.name : entry.projectId ? "Deleted Project" : "";
+  const projectColor = project ? project.color : "#888";
   const labelName = label ? label.name : entry.labelId ? "Deleted Label" : "";
 
   const dur = entry.endTime
@@ -18,7 +19,7 @@ export async function renderEntryCard(entry) {
     <div class="entry" data-entry-id="${entry.id}">
       <div class="entry__info">
         <span class="entry__desc${entry.description ? "" : " entry__desc--placeholder"}">${entry.description ? escapeHtml(entry.description) : "Add description"}</span>
-        ${projectName ? `<span class="entry__project">${escapeHtml(projectName)}</span>` : ""}
+        ${projectName ? `<span class="entry__project"><span class="picker__color-dot" style="background:${projectColor}"></span>${escapeHtml(projectName)}</span>` : ""}
         ${labelName ? `<span class="entry__label">${escapeHtml(labelName)}</span>` : ""}
       </div>
       <div class="entry__segments">
