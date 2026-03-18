@@ -2,7 +2,7 @@ import { db } from "./database.js";
 
 const DEFAULT_TEMPLATE = `checkin {{date}}
 {{#records}}
-- {{duration}} hrs {{#project}}{{project}}{{/project}}{{^project}}no-project{{/project}} {{description}}{{#label}} [{{label}}]{{/label}}
+- {{duration}} hrs {{#project}}#{{project}}{{/project}}{{^project}}#no-project{{/project}} {{description}}{{#label}} [{{label}}]{{/label}}
 {{/records}}`;
 
 const DEFAULTS = {
