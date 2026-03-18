@@ -110,8 +110,10 @@ function openCreateProjectModal(onCreated) {
       <div class="modal__body">
         <div class="create-project__row">
           <input class="create-project__name-input" type="text" placeholder="Project Name" data-create-name />
-          <button class="create-project__color-btn" data-create-color-btn style="background:${color}"></button>
-          <input type="color" value="${color}" data-create-color-input style="display:none" />
+          <div class="create-project__color-wrapper">
+            <button class="create-project__color-btn" data-create-color-btn style="background:${color}"></button>
+            <input type="color" value="${color}" data-create-color-input class="create-project__color-input" />
+          </div>
         </div>
         <p class="picker__form-error" data-create-error style="display:none"></p>
       </div>

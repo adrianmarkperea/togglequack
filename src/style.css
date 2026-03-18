@@ -754,7 +754,9 @@ body {
 .modal__header-action--cancel { color: var(--text-secondary); font-weight: 400; }
 .create-project__row { display: flex; align-items: center; gap: 0.75rem; }
 .create-project__name-input { flex: 1; padding: 0.6rem 0.75rem; border: 2px solid var(--accent); border-radius: 8px; background: var(--bg-input); color: var(--text); font-size: 0.9rem; font-family: var(--font); }
-.create-project__color-btn { width: 32px; height: 32px; border-radius: 50%; border: none; cursor: pointer; flex-shrink: 0; }
+.create-project__color-wrapper { position: relative; flex-shrink: 0; }
+.create-project__color-btn { width: 32px; height: 32px; border-radius: 50%; border: none; cursor: pointer; }
+.create-project__color-input { position: absolute; top: 100%; left: 0; width: 32px; height: 1px; opacity: 0; pointer-events: none; padding: 0; border: none; }
 
 /* ===== TOAST ===== */
 .toast {
