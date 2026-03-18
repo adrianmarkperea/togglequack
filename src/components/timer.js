@@ -1,7 +1,10 @@
 import { getAppState, setAppState } from "../db/app-state.js";
-import { createEntry, stopEntry, updateEntry, getEntry } from "../db/entries.js";
-import { getProject } from "../db/projects.js";
-import { getLabel } from "../db/labels.js";
+import {
+  createEntry,
+  stopEntry,
+  updateEntry,
+  getEntry,
+} from "../db/entries.js";
 import { renderProjectPicker } from "./project-picker.js";
 import { renderLabelPicker } from "./label-picker.js";
 import { formatDuration } from "../lib/time.js";
@@ -32,10 +35,6 @@ export async function renderTimer(container) {
     return renderTimer(container);
   }
 
-  if (!selectedProjectId && state.defaultProjectId) {
-    selectedProjectId = state.defaultProjectId;
-  }
-
   if (activeEntry) {
     selectedProjectId = activeEntry.projectId ?? selectedProjectId;
     selectedLabelId = activeEntry.labelId ?? selectedLabelId;
@@ -46,9 +45,10 @@ export async function renderTimer(container) {
       <div class="timer__row">
         <input class="timer__description" type="text" placeholder="What are you working on?" data-description value="${activeEntry?.description ? escapeHtml(activeEntry.description) : ""}" />
         <span class="timer__elapsed" data-elapsed>${activeEntry ? "" : "00:00:00"}</span>
-        ${activeEntry
-          ? `<button class="timer__stop-btn" data-stop title="Stop">${STOP_SVG}</button>`
-          : `<button class="timer__play-btn" data-play title="Start">${PLAY_SVG}</button>`
+        ${
+          activeEntry
+            ? `<button class="timer__stop-btn" data-stop title="Stop">${STOP_SVG}</button>`
+            : `<button class="timer__play-btn" data-play title="Start">${PLAY_SVG}</button>`
         }
       </div>
       <div class="timer__pickers">
@@ -62,31 +62,37 @@ export async function renderTimer(container) {
 
   await renderProjectPicker(container.querySelector("[data-project-picker]"), {
     selected: selectedProjectId,
-    onChange: (id) => { selectedProjectId = id; },
+    onChange: (id) => {
+      selectedProjectId = id;
+    },
   });
 
   await renderLabelPicker(container.querySelector("[data-label-picker]"), {
     selected: selectedLabelId,
-    onChange: (id) => { selectedLabelId = id; },
+    onChange: (id) => {
+      selectedLabelId = id;
+    },
   });
 
   if (activeEntry) {
     startCounter(container, activeEntry.startTime);
 
-    container.querySelector("[data-stop]").addEventListener("click", async () => {
-      clearInterval(timerInterval);
-      await updateEntry(activeEntry.id, {
-        description: descInput.value.trim() || null,
-        projectId: selectedProjectId ?? null,
-        labelId: selectedLabelId ?? null,
+    container
+      .querySelector("[data-stop]")
+      .addEventListener("click", async () => {
+        clearInterval(timerInterval);
+        await updateEntry(activeEntry.id, {
+          description: descInput.value.trim() || null,
+          projectId: selectedProjectId ?? null,
+          labelId: selectedLabelId ?? null,
+        });
+        await stopEntry(activeEntry.id);
+        await setAppState({ activeEntryId: null });
+        selectedProjectId = null;
+        selectedLabelId = null;
+        await renderTimer(container);
+        document.dispatchEvent(new CustomEvent("timer-changed"));
       });
-      await stopEntry(activeEntry.id);
-      await setAppState({ activeEntryId: null });
-      selectedProjectId = null;
-      selectedLabelId = null;
-      await renderTimer(container);
-      document.dispatchEvent(new CustomEvent("timer-changed"));
-    });
   } else {
     const playBtn = container.querySelector("[data-play]");
 

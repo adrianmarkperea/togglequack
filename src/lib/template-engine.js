@@ -17,10 +17,10 @@ export function renderTemplate(template, data) {
 
 function interpolate(str, vars) {
   str = str.replace(/{{#(\w+)}}([\s\S]*?){{\/\1}}/g, (_, key, block) =>
-    vars[key] ? block : ""
+    vars[key] ? block : "",
   );
   str = str.replace(/{{\^(\w+)}}([\s\S]*?){{\/\1}}/g, (_, key, block) =>
-    vars[key] ? "" : block
+    vars[key] ? "" : block,
   );
   return str.replace(/{{(\w+)}}/g, (_, key) => {
     const val = vars[key];

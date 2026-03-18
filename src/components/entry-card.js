@@ -7,7 +7,11 @@ import { openEntryModal } from "./entry-modal.js";
 export async function renderEntryCard(entry) {
   const project = entry.projectId ? await getProject(entry.projectId) : null;
   const label = entry.labelId ? await getLabel(entry.labelId) : null;
-  const projectName = project ? project.name : entry.projectId ? "Deleted Project" : "";
+  const projectName = project
+    ? project.name
+    : entry.projectId
+      ? "Deleted Project"
+      : "";
   const projectColor = project ? project.color : "#888";
   const labelName = label ? label.name : entry.labelId ? "Deleted Label" : "";
 

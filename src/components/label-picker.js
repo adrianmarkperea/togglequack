@@ -1,4 +1,4 @@
-import { getActiveLabels, createLabel } from "../db/labels.js";
+import { getActiveLabels, createLabel, updateLabel } from "../db/labels.js";
 
 const TAG_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/>
@@ -46,7 +46,7 @@ export async function renderLabelPicker(container, { selected, onChange }) {
   toggleBtn.addEventListener("click", (e) => {
     e.stopPropagation();
     const isOpen = dropdown.style.display !== "none";
-    document.querySelectorAll("[data-picker-dropdown]").forEach(d => {
+    document.querySelectorAll("[data-picker-dropdown]").forEach((d) => {
       if (d !== dropdown) d.style.display = "none";
     });
     dropdown.style.display = isOpen ? "none" : "block";
@@ -76,10 +76,9 @@ export async function renderLabelPicker(container, { selected, onChange }) {
       });
     }
   });
-
 }
 
-function openCreateLabelModal(onCreated) {
+export function openCreateLabelModal(onCreated) {
   const overlay = document.createElement("div");
   overlay.className = "modal-overlay";
   overlay.innerHTML = `
@@ -125,7 +124,9 @@ function openCreateLabelModal(onCreated) {
     }
   };
 
-  overlay.querySelector("[data-create-cancel]").addEventListener("click", close);
+  overlay
+    .querySelector("[data-create-cancel]")
+    .addEventListener("click", close);
   overlay.querySelector("[data-create-add]").addEventListener("click", add);
 
   nameInput.addEventListener("keydown", (e) => {
@@ -142,7 +143,74 @@ function openCreateLabelModal(onCreated) {
     (e) => {
       if (e.key === "Escape") close();
     },
-    { once: true }
+    { once: true },
+  );
+}
+
+export function openEditLabelModal(item, { onUpdated }) {
+  const overlay = document.createElement("div");
+  overlay.className = "modal-overlay";
+  overlay.innerHTML = `
+    <div class="modal">
+      <div class="modal__header">
+        <button class="modal__header-action modal__header-action--cancel" data-create-cancel>Cancel</button>
+        <span class="modal__title">EDIT LABEL</span>
+        <button class="modal__header-action" data-create-add>Save</button>
+      </div>
+      <div class="modal__body">
+        <input class="create-project__name-input" type="text" placeholder="Label Name" data-create-name value="${escapeHtml(item.name)}" />
+        <p class="picker__form-error" data-create-error style="display:none"></p>
+      </div>
+    </div>
+  `;
+
+  document.body.appendChild(overlay);
+
+  const nameInput = overlay.querySelector("[data-create-name]");
+  const errorEl = overlay.querySelector("[data-create-error]");
+
+  nameInput.focus();
+  nameInput.select();
+
+  nameInput.addEventListener("input", () => {
+    errorEl.style.display = "none";
+  });
+
+  const close = () => overlay.remove();
+
+  const save = async () => {
+    const name = nameInput.value.trim();
+    if (!name) {
+      nameInput.focus();
+      return;
+    }
+    try {
+      await updateLabel(item.id, { name });
+      close();
+      onUpdated();
+    } catch (err) {
+      errorEl.textContent = err.message;
+      errorEl.style.display = "block";
+    }
+  };
+
+  overlay
+    .querySelector("[data-create-cancel]")
+    .addEventListener("click", close);
+  overlay.querySelector("[data-create-add]").addEventListener("click", save);
+  nameInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") save();
+    if (e.key === "Escape") close();
+  });
+  overlay.addEventListener("click", (e) => {
+    if (e.target === overlay) close();
+  });
+  document.addEventListener(
+    "keydown",
+    (e) => {
+      if (e.key === "Escape") close();
+    },
+    { once: true },
   );
 }
 

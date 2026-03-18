@@ -1,4 +1,8 @@
-import { getActiveProjects, createProject } from "../db/projects.js";
+import {
+  getActiveProjects,
+  createProject,
+  updateProject,
+} from "../db/projects.js";
 
 const FOLDER_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/>
@@ -11,9 +15,11 @@ export async function renderProjectPicker(container, { selected, onChange }) {
   container.innerHTML = `
     <div class="picker--icon">
       <button class="picker__icon-btn ${selectedProject ? "picker__icon-btn--active" : ""}" data-picker-toggle="project" title="Select project">
-        ${selectedProject
-          ? `<span class="picker__color-dot" style="background:${selectedProject.color}"></span><span class="picker__selected-name">${escapeHtml(selectedProject.name)}</span>`
-          : FOLDER_SVG}
+        ${
+          selectedProject
+            ? `<span class="picker__color-dot" style="background:${selectedProject.color}"></span><span class="picker__selected-name">${escapeHtml(selectedProject.name)}</span>`
+            : FOLDER_SVG
+        }
       </button>
       <div class="picker__dropdown" data-picker-dropdown="project" style="display:none">
         <input class="picker__search" type="search" placeholder="Search projects..." data-picker-search />
@@ -49,7 +55,7 @@ export async function renderProjectPicker(container, { selected, onChange }) {
   toggleBtn.addEventListener("click", (e) => {
     e.stopPropagation();
     const isOpen = dropdown.style.display !== "none";
-    document.querySelectorAll("[data-picker-dropdown]").forEach(d => {
+    document.querySelectorAll("[data-picker-dropdown]").forEach((d) => {
       if (d !== dropdown) d.style.display = "none";
     });
     dropdown.style.display = isOpen ? "none" : "block";
@@ -89,12 +95,14 @@ export async function renderProjectPicker(container, { selected, onChange }) {
       });
     }
   });
-
 }
 
-function openCreateProjectModal(onCreated) {
+export function openCreateProjectModal(onCreated) {
   const randomColor = () =>
-    "#" + Math.floor(Math.random() * 0xffffff).toString(16).padStart(6, "0");
+    "#" +
+    Math.floor(Math.random() * 0xffffff)
+      .toString(16)
+      .padStart(6, "0");
 
   const color = randomColor();
 
@@ -157,7 +165,9 @@ function openCreateProjectModal(onCreated) {
     }
   };
 
-  overlay.querySelector("[data-create-cancel]").addEventListener("click", close);
+  overlay
+    .querySelector("[data-create-cancel]")
+    .addEventListener("click", close);
   overlay.querySelector("[data-create-add]").addEventListener("click", add);
 
   nameInput.addEventListener("keydown", (e) => {
@@ -174,7 +184,86 @@ function openCreateProjectModal(onCreated) {
     (e) => {
       if (e.key === "Escape") close();
     },
-    { once: true }
+    { once: true },
+  );
+}
+
+export function openEditProjectModal(item, { onUpdated }) {
+  const overlay = document.createElement("div");
+  overlay.className = "modal-overlay";
+  overlay.innerHTML = `
+    <div class="modal">
+      <div class="modal__header">
+        <button class="modal__header-action modal__header-action--cancel" data-create-cancel>Cancel</button>
+        <span class="modal__title">EDIT PROJECT</span>
+        <button class="modal__header-action" data-create-add>Save</button>
+      </div>
+      <div class="modal__body">
+        <div class="create-project__row">
+          <input class="create-project__name-input" type="text" placeholder="Project Name" data-create-name value="${escapeHtml(item.name)}" />
+          <div class="create-project__color-wrapper">
+            <button class="create-project__color-btn" data-create-color-btn style="background:${item.color}"></button>
+            <input type="color" value="${item.color}" data-create-color-input class="create-project__color-input" />
+          </div>
+        </div>
+        <p class="picker__form-error" data-create-error style="display:none"></p>
+      </div>
+    </div>
+  `;
+
+  document.body.appendChild(overlay);
+
+  const nameInput = overlay.querySelector("[data-create-name]");
+  const colorBtn = overlay.querySelector("[data-create-color-btn]");
+  const colorInput = overlay.querySelector("[data-create-color-input]");
+  const errorEl = overlay.querySelector("[data-create-error]");
+
+  nameInput.focus();
+  nameInput.select();
+
+  nameInput.addEventListener("input", () => {
+    errorEl.style.display = "none";
+  });
+  colorBtn.addEventListener("click", () => colorInput.click());
+  colorInput.addEventListener("input", () => {
+    colorBtn.style.background = colorInput.value;
+  });
+
+  const close = () => overlay.remove();
+
+  const save = async () => {
+    const name = nameInput.value.trim();
+    if (!name) {
+      nameInput.focus();
+      return;
+    }
+    try {
+      await updateProject(item.id, { name, color: colorInput.value });
+      close();
+      onUpdated();
+    } catch (err) {
+      errorEl.textContent = err.message;
+      errorEl.style.display = "block";
+    }
+  };
+
+  overlay
+    .querySelector("[data-create-cancel]")
+    .addEventListener("click", close);
+  overlay.querySelector("[data-create-add]").addEventListener("click", save);
+  nameInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") save();
+    if (e.key === "Escape") close();
+  });
+  overlay.addEventListener("click", (e) => {
+    if (e.target === overlay) close();
+  });
+  document.addEventListener(
+    "keydown",
+    (e) => {
+      if (e.key === "Escape") close();
+    },
+    { once: true },
   );
 }
 

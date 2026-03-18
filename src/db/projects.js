@@ -44,7 +44,7 @@ export async function getProject(id) {
 }
 
 export async function getActiveProjects() {
-  return db.projects.filter(p => !p.archived).toArray();
+  return db.projects.filter((p) => !p.archived).toArray();
 }
 
 export async function getAllProjects() {

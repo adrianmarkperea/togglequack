@@ -18,48 +18,53 @@ Togglequack is a Progressive Web App (PWA) time tracker. Users track time spent 
 ## Data Model
 
 ### Project
-| Field       | Type    | Notes                          |
-|-------------|---------|--------------------------------|
-| id          | string  | UUID                           |
-| name        | string  | User-defined, unique           |
-| color       | string  | Hex color code                 |
-| archived    | boolean | Archived projects hidden from picker but preserved in history |
-| createdAt   | number  | Timestamp                      |
-| updatedAt   | number  | Timestamp                      |
+
+| Field     | Type    | Notes                                                         |
+| --------- | ------- | ------------------------------------------------------------- |
+| id        | string  | UUID                                                          |
+| name      | string  | User-defined, unique                                          |
+| color     | string  | Hex color code                                                |
+| archived  | boolean | Archived projects hidden from picker but preserved in history |
+| createdAt | number  | Timestamp                                                     |
+| updatedAt | number  | Timestamp                                                     |
 
 ### Label
-| Field       | Type    | Notes                          |
-|-------------|---------|--------------------------------|
-| id          | string  | UUID                           |
-| name        | string  | User-defined, unique           |
-| archived    | boolean | Same archive behavior as projects |
-| createdAt   | number  | Timestamp                      |
-| updatedAt   | number  | Timestamp                      |
+
+| Field     | Type    | Notes                             |
+| --------- | ------- | --------------------------------- |
+| id        | string  | UUID                              |
+| name      | string  | User-defined, unique              |
+| archived  | boolean | Same archive behavior as projects |
+| createdAt | number  | Timestamp                         |
+| updatedAt | number  | Timestamp                         |
 
 ### TimeEntry
-| Field       | Type    | Notes                          |
-|-------------|---------|--------------------------------|
-| id          | string  | UUID                           |
-| description | string  | What the user is working on    |
-| projectId   | string  | FK → Project. **Required**     |
-| labelId     | string? | FK → Label. Optional           |
-| startTime   | number  | Unix timestamp (ms)            |
-| endTime     | number? | Unix timestamp (ms). Null while timer is running |
+
+| Field       | Type    | Notes                                                                                                                             |
+| ----------- | ------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| id          | string  | UUID                                                                                                                              |
+| description | string  | What the user is working on                                                                                                       |
+| projectId   | string  | FK → Project. **Required**                                                                                                        |
+| labelId     | string? | FK → Label. Optional                                                                                                              |
+| startTime   | number  | Unix timestamp (ms)                                                                                                               |
+| endTime     | number? | Unix timestamp (ms). Null while timer is running                                                                                  |
 | date        | string  | ISO date (YYYY-MM-DD) of startTime. Used for grouping. If the timer runs past midnight, the entry still belongs to the start date |
 
 ### AppState (singleton record in IndexedDB)
-| Field              | Type    | Notes                          |
-|--------------------|---------|--------------------------------|
-| activeEntryId      | string? | FK → TimeEntry. Null if no timer running |
-| defaultProjectId   | string? | Pre-selected project for new entries |
-| theme              | string  | "light" \| "dark"              |
-| exportTemplate     | string  | User's current template string |
+
+| Field            | Type    | Notes                                    |
+| ---------------- | ------- | ---------------------------------------- |
+| activeEntryId    | string? | FK → TimeEntry. Null if no timer running |
+| defaultProjectId | string? | Pre-selected project for new entries     |
+| theme            | string  | "light" \| "dark"                        |
+| exportTemplate   | string  | User's current template string           |
 
 ---
 
 ## Grouping Logic
 
 Time entries that share the **same description, projectId, and labelId** are treated as **segments** of the same logical task. In the UI, these are visually grouped together under a single row, showing:
+
 - The shared description, project, and label
 - Each individual segment's start/end time
 - The **total duration** across all segments
@@ -73,6 +78,7 @@ Each segment remains an independent `TimeEntry` record in IndexedDB. Grouping is
 ### Page 1: Tracker (Home)
 
 #### Timer Section (top)
+
 - **Description input** — free-text field for what the user is working on
 - **Project picker** — dropdown/selector populated from non-archived projects. **Required.** Play button is disabled until a project is selected. Includes an inline "create new project" option
 - **Label picker** — dropdown/selector populated from non-archived labels. Optional. Includes an inline "create new label" option
@@ -82,6 +88,7 @@ Each segment remains an independent `TimeEntry` record in IndexedDB. Grouping is
 - **Persistence** — on app load, check `AppState.activeEntryId`. If set, resume displaying the running timer from the stored `startTime`. The elapsed time picks up where it left off, even after browser close/reopen
 
 #### History Section (below timer)
+
 - Time entries grouped by **date** (descending — most recent first)
 - Within each date group, entries ordered **chronologically** (ascending)
 - Entries with matching description + project + label are visually grouped as segments of one task
@@ -100,12 +107,14 @@ Each segment remains an independent `TimeEntry` record in IndexedDB. Grouping is
 ### Page 2: Settings / Config
 
 #### Export Template
+
 - A text area showing the current template
 - Live preview showing what the output looks like with sample data
 - **Reset to default** button that restores the built-in template
 - Template syntax uses Handlebars-style syntax (see Export section below)
 
 #### Project Management
+
 - List all projects (active first, then archived)
 - Create new project (name + color picker)
 - Edit project (name, color)
@@ -113,16 +122,20 @@ Each segment remains an independent `TimeEntry` record in IndexedDB. Grouping is
 - Delete project (with confirmation — warn if entries reference it. Deleting a project does NOT delete associated entries; the entries retain the project name as a snapshot, or we reassign to a fallback. **Decision: entries retain a dangling reference; the UI shows the project name from the entry's historical snapshot or "Deleted Project" if unresolvable**)
 
 #### Label Management
+
 - Same CRUD + archive/unarchive flow as projects
 - Same deletion behavior — entries retain historical reference
 
 #### Default Project
+
 - Dropdown to select a default project (pre-filled in the timer's project picker)
 
 #### Theme Toggle
+
 - Light / dark mode toggle (persisted to AppState)
 
 #### Data Management
+
 - **Export** — download all IndexedDB data as a JSON file
 - **Import** — upload a JSON file to restore data (with confirmation / overwrite warning)
 
@@ -156,6 +169,7 @@ checkin {{date}}
 ### Export Behavior
 
 When the user clicks the copy button for a date:
+
 1. Gather all TimeEntries for that date, ordered chronologically
 2. For grouped entries (same desc + project + label), produce **one record** with the total duration
 3. Render the template with the data

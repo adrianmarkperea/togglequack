@@ -43,7 +43,7 @@ export async function getLabel(id) {
 }
 
 export async function getActiveLabels() {
-  return db.labels.filter(l => !l.archived).toArray();
+  return db.labels.filter((l) => !l.archived).toArray();
 }
 
 export async function getAllLabels() {

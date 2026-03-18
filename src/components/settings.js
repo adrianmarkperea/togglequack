@@ -1,21 +1,18 @@
-import { getAppState, setAppState } from "../db/app-state.js";
 import { db } from "../db/database.js";
 import {
   getAllProjects,
-  createProject,
   updateProject,
   deleteProject,
-  getActiveProjects,
 } from "../db/projects.js";
-import {
-  getAllLabels,
-  createLabel,
-  updateLabel,
-  deleteLabel,
-} from "../db/labels.js";
+import { getAllLabels, updateLabel, deleteLabel } from "../db/labels.js";
 import { renderEntityManager } from "./entity-manager.js";
 import { renderTemplateEditor } from "./template-editor.js";
 import { showToast } from "./toast.js";
+import {
+  openCreateProjectModal,
+  openEditProjectModal,
+} from "./project-picker.js";
+import { openCreateLabelModal, openEditLabelModal } from "./label-picker.js";
 
 export async function renderSettings(container) {
   container.innerHTML = `
@@ -26,21 +23,6 @@ export async function renderSettings(container) {
       <div data-project-manager></div>
       <hr class="settings__divider" />
       <div data-label-manager></div>
-      <hr class="settings__divider" />
-      <div class="settings__section">
-        <h3>Default Project</h3>
-        <select class="picker__select" data-default-project>
-          <option value="">None</option>
-        </select>
-      </div>
-      <hr class="settings__divider" />
-      <div class="settings__section">
-        <h3>Theme</h3>
-        <div class="settings__theme-toggle">
-          <button class="btn btn--small" data-theme="light">Light</button>
-          <button class="btn btn--small" data-theme="dark">Dark</button>
-        </div>
-      </div>
       <hr class="settings__divider" />
       <div class="settings__section">
         <h3>Data Management</h3>
@@ -63,16 +45,19 @@ export async function renderSettings(container) {
     const projects = await getAllProjects();
     renderEntityManager(container.querySelector("[data-project-manager]"), {
       title: "Projects",
+      entityLabel: "project",
       items: projects,
       showColor: true,
-      onAdd: async ({ name, color }) => {
-        await createProject({ name, color });
-        await refreshProjects();
-      },
-      onUpdate: async (id, changes) => {
-        await updateProject(id, changes);
-        await refreshProjects();
-      },
+      onAdd: () =>
+        openCreateProjectModal(async () => {
+          await refreshProjects();
+        }),
+      onEdit: (item) =>
+        openEditProjectModal(item, {
+          onUpdated: async () => {
+            await refreshProjects();
+          },
+        }),
       onDelete: async (id) => {
         await deleteProject(id);
         await refreshProjects();
@@ -90,16 +75,19 @@ export async function renderSettings(container) {
     const labels = await getAllLabels();
     renderEntityManager(container.querySelector("[data-label-manager]"), {
       title: "Labels",
+      entityLabel: "label",
       items: labels,
       showColor: false,
-      onAdd: async ({ name }) => {
-        await createLabel({ name });
-        await refreshLabels();
-      },
-      onUpdate: async (id, changes) => {
-        await updateLabel(id, changes);
-        await refreshLabels();
-      },
+      onAdd: () =>
+        openCreateLabelModal(async () => {
+          await refreshLabels();
+        }),
+      onEdit: (item) =>
+        openEditLabelModal(item, {
+          onUpdated: async () => {
+            await refreshLabels();
+          },
+        }),
       onDelete: async (id) => {
         await deleteLabel(id);
         await refreshLabels();
@@ -111,30 +99,6 @@ export async function renderSettings(container) {
     });
   };
   await refreshLabels();
-
-  // Default project
-  const defaultSelect = container.querySelector("[data-default-project]");
-  const projects = await getActiveProjects();
-  const state = await getAppState();
-  projects.forEach((p) => {
-    const opt = document.createElement("option");
-    opt.value = p.id;
-    opt.textContent = p.name;
-    if (p.id === state.defaultProjectId) opt.selected = true;
-    defaultSelect.appendChild(opt);
-  });
-  defaultSelect.addEventListener("change", async () => {
-    await setAppState({ defaultProjectId: defaultSelect.value || null });
-  });
-
-  // Theme
-  container.querySelectorAll("[data-theme]").forEach((btn) => {
-    btn.addEventListener("click", async () => {
-      const theme = btn.dataset.theme;
-      document.documentElement.setAttribute("data-theme", theme);
-      await setAppState({ theme });
-    });
-  });
 
   // Export
   container

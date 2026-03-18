@@ -9,16 +9,10 @@ import {
   formatDateHeading,
   formatDecimalHours,
   formatDuration,
-  toDateString,
 } from "../lib/time.js";
 
 const PAGE_SIZE = 7;
 
-function isRecentDate(dateStr) {
-  const today = toDateString(Date.now());
-  const yesterday = toDateString(Date.now() - 86400000);
-  return dateStr === today || dateStr === yesterday;
-}
 let loadedDates = 0;
 
 const CLIPBOARD_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -104,7 +98,7 @@ async function copyDateEntries(dateStr) {
       const duration = e.endTime != null ? e.endTime - e.startTime : 0;
       return {
         duration: formatDecimalHours(duration),
-        project: project ? project.name : (e.projectId ? "Deleted Project" : ""),
+        project: project ? project.name : e.projectId ? "Deleted Project" : "",
         description: e.description,
         label: label ? label.name : "",
       };

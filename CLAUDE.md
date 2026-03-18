@@ -22,6 +22,7 @@ ToggleQuack is a local-first PWA time tracker — no backend, all data in Indexe
 **Routing:** Hash-based (`#/` = tracker, `#/settings` = settings). Defined in `src/lib/router.js`, bootstrapped in `src/main.js`.
 
 **Data layer (`src/db/`):**
+
 - `database.js` — Dexie schema (projects, labels, timeEntries, appState tables)
 - `app-state.js` — Singleton for global state: active timer entry, theme, export template
 - `entries.js`, `projects.js`, `labels.js` — CRUD for each entity

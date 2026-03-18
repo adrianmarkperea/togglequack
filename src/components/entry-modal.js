@@ -79,11 +79,15 @@ export function openEntryModal(entry, onChanged) {
 
   renderProjectPicker(projectPickerEl, {
     selected: draft.projectId,
-    onChange: (id) => { draft.projectId = id; },
+    onChange: (id) => {
+      draft.projectId = id;
+    },
   });
   renderLabelPicker(labelPickerEl, {
     selected: draft.labelId,
-    onChange: (id) => { draft.labelId = id; },
+    onChange: (id) => {
+      draft.labelId = id;
+    },
   });
 
   function updateDurationDisplay() {
@@ -165,11 +169,13 @@ export function openEntryModal(entry, onChanged) {
     close();
   });
 
-  overlay.querySelector(".modal__delete").addEventListener("click", async () => {
-    await deleteEntry(entry.id);
-    onChanged();
-    close();
-  });
+  overlay
+    .querySelector(".modal__delete")
+    .addEventListener("click", async () => {
+      await deleteEntry(entry.id);
+      onChanged();
+      close();
+    });
 
   return close;
 }
