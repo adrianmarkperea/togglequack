@@ -35,20 +35,20 @@ export async function renderHistory(container) {
     </section>
   `;
 
-  attachEntryListeners(container, () => renderHistory(container));
+  if (!container._listenersAttached) {
+    container._listenersAttached = true;
 
-  container.querySelector("[data-load-more]").addEventListener("click", () => {
-    loadMore(container);
-  });
+    attachEntryListeners(container, () => renderHistory(container));
 
-  // Copy button delegation
-  container.addEventListener("click", async (e) => {
-    const copyBtn = e.target.closest("[data-copy-date]");
-    if (copyBtn) {
-      const dateStr = copyBtn.dataset.copyDate;
-      await copyDateEntries(dateStr);
-    }
-  });
+    container.addEventListener("click", (e) => {
+      if (e.target.closest("[data-load-more]")) loadMore(container);
+    });
+
+    container.addEventListener("click", async (e) => {
+      const copyBtn = e.target.closest("[data-copy-date]");
+      if (copyBtn) await copyDateEntries(copyBtn.dataset.copyDate);
+    });
+  }
 
   await loadMore(container);
 }

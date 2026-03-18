@@ -444,6 +444,7 @@ body {
   display: flex;
   align-items: center;
   gap: 0.75rem;
+  cursor: pointer;
 }
 
 .entry:hover {
@@ -473,12 +474,6 @@ body {
   font-weight: 400;
   font-size: 0.8rem;
   color: var(--text);
-  cursor: pointer;
-}
-
-.entry__desc:hover {
-  text-decoration: underline;
-  text-decoration-color: var(--accent);
 }
 
 .entry__desc--placeholder {
@@ -489,7 +484,6 @@ body {
   font-weight: 400;
   font-size: 0.8rem;
   color: var(--text);
-  cursor: pointer;
 }
 
 .entry__project::before {
@@ -501,7 +495,6 @@ body {
 .entry__label {
   font-size: 0.8rem;
   color: var(--text-secondary);
-  cursor: pointer;
 }
 
 .entry__total {
@@ -531,30 +524,11 @@ body {
   gap: 0.2rem;
 }
 
-.entry__time--editable {
-  cursor: pointer;
-}
-
-.entry__time--editable:hover {
-  text-decoration: underline;
-  text-decoration-color: var(--accent);
-}
 
 .entry__dur {
   font-variant-numeric: tabular-nums;
 }
 
-.entry__inline-input,
-.entry__inline-select {
-  padding: 0.2rem 0.4rem;
-  border: 1px solid var(--accent);
-  border-radius: 4px;
-  background: var(--bg-input);
-  color: var(--text);
-  font-size: inherit;
-  width: auto;
-  max-width: 120px;
-}
 
 /* ===== SETTINGS ===== */
 .settings {
@@ -723,6 +697,24 @@ body {
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
+
+/* ===== ENTRY MODAL ===== */
+.modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.4); z-index:200; display:flex; align-items:center; justify-content:center; }
+.modal { background:var(--bg); border-radius:12px; width:320px; max-width:90vw; box-shadow:0 8px 32px var(--shadow); }
+.modal__header { display:flex; justify-content:space-between; align-items:center; padding:1rem 1rem 0.5rem; }
+.modal__title { font-weight:700; font-size:0.8rem; letter-spacing:0.05em; color:var(--text-secondary); }
+.modal__close { background:none; border:none; color:var(--text-secondary); font-size:1.25rem; cursor:pointer; }
+.modal__body { padding:0.75rem 1rem; display:flex; flex-direction:column; gap:0.75rem; }
+.modal__desc-input { width:100%; padding:0.6rem 0.75rem; border:2px solid var(--accent); border-radius:8px; background:var(--bg-input); color:var(--text); font-size:0.9rem; }
+.modal__pickers { display:flex; gap:0.5rem; }
+.modal__section-label { font-weight:700; font-size:0.75rem; letter-spacing:0.05em; color:var(--text-secondary); }
+.modal__duration-input, .modal__date-input { width:100%; padding:0.5rem 0.75rem; border:1px solid var(--border); border-radius:8px; background:var(--bg-input); color:var(--text); font-size:0.9rem; font-family:var(--font); }
+.modal__time-row { display:flex; align-items:center; gap:0.5rem; }
+.modal__time-input { flex:1; padding:0.5rem 0.5rem; border:1px solid var(--border); border-radius:8px; background:var(--bg-input); color:var(--text); font-size:0.9rem; font-family:var(--font); }
+.modal__arrow { color:var(--text-secondary); }
+.modal__footer { display:flex; justify-content:space-between; padding:0.75rem 1rem 1rem; border-top:1px solid var(--border); }
+.modal__delete { background:none; border:none; color:var(--danger); font-weight:600; cursor:pointer; font-size:0.9rem; }
+.modal__save { background:none; border:none; color:var(--text); font-weight:700; cursor:pointer; font-size:0.9rem; }
 
 /* ===== TOAST ===== */
 .toast {
