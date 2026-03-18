@@ -39,11 +39,26 @@ export async function renderProjectPicker(container, { selected, onChange }) {
   const dropdown = container.querySelector("[data-picker-dropdown='project']");
   const searchInput = container.querySelector("[data-picker-search]");
 
+  const closeOnOutside = (e) => {
+    if (!container.contains(e.target)) {
+      dropdown.style.display = "none";
+      document.removeEventListener("click", closeOnOutside);
+    }
+  };
+
   toggleBtn.addEventListener("click", (e) => {
     e.stopPropagation();
     const isOpen = dropdown.style.display !== "none";
+    document.querySelectorAll("[data-picker-dropdown]").forEach(d => {
+      if (d !== dropdown) d.style.display = "none";
+    });
     dropdown.style.display = isOpen ? "none" : "block";
-    if (!isOpen) searchInput.focus();
+    if (!isOpen) {
+      searchInput.focus();
+      document.addEventListener("click", closeOnOutside);
+    } else {
+      document.removeEventListener("click", closeOnOutside);
+    }
   });
 
   searchInput.addEventListener("input", () => {
@@ -75,14 +90,6 @@ export async function renderProjectPicker(container, { selected, onChange }) {
     }
   });
 
-  // Close on outside click
-  const closeOnOutside = (e) => {
-    if (!container.contains(e.target)) {
-      dropdown.style.display = "none";
-      document.removeEventListener("click", closeOnOutside);
-    }
-  };
-  document.addEventListener("click", closeOnOutside);
 }
 
 function openCreateProjectModal(onCreated) {

@@ -77,7 +77,6 @@ async function loadMore(container) {
       <div class="history__date-group">
         <div class="history__date-header">
           <h3 class="history__date-title">${formatDateHeading(dateStr)}</h3>
-          ${isRecentDate(dateStr) ? "" : `<span class="history__date-str">${dateStr}</span>`}
           <button class="history__copy-btn" data-copy-date="${dateStr}" title="Copy to clipboard">${CLIPBOARD_SVG}</button>
           <span class="history__date-total">${dayTotalStr}</span>
         </div>
